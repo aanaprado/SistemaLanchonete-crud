@@ -1,4 +1,4 @@
--- Active: 1793401843807@@127.0.0.1@3306@biblioteca
+-- Active: 1786722427168@@127.0.0.1@3306@autocerto_db
 CREATE DATABASE lanchoneteDB;
 
 use lanchoneteDB;
