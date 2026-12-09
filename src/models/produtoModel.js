@@ -1,3 +1,4 @@
+
 const db = require('../config/db');
 
 const produtoModel = {
@@ -14,6 +15,15 @@ const produtoModel = {
             [id]
         );
         return rows[0] || null;
+    },
+
+    // Verifica se já existe produto com esse nome
+    async existePorNome(nome) {
+        const [rows] = await db.query(
+            'SELECT id FROM produtos WHERE nome = ? LIMIT 1',
+            [nome]
+        );
+        return rows.length > 0;
     },
 
     async create({ nome, preco, qtd, categoria }) {
