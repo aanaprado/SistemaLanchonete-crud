@@ -64,6 +64,13 @@ const produtoModel = {
             [id]
         );
         return result.affectedRows > 0;
+    },
+
+    async DuploNomeProd(nome, id) {
+
+        const [rows] = await db.execute('SELECT id FROM produtos WHERE nome = ? AND id <> ? LIMIT 1', [nome, id]);
+
+        return rows.length > 0;
     }
 };
 

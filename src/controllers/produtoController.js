@@ -1,4 +1,5 @@
 // Importa o arquivo produtoModel que contém as funções que acessam o banco de dados
+const db = require('../config/db');
 const produtoModel = require('../models/produtoModel');
 
 const PRECO_MAXIMO = 99999999.99;
@@ -108,8 +109,8 @@ async function cadastrar(req, res, next) {
     //trycatch
     try {
 
-        if(await produtoModel.existePorNome(validacao.produto.nome)) 
-        return res.status(409).json({ erro: "Já existe um produto cadastrado com esse nome!"});
+        if (await produtoModel.existePorNome(validacao.produto.nome))
+            return res.status(409).json({ erro: "Já existe um produto cadastrado com esse nome!" });
 
         // Salva o produto no banco e recebe o ID criado
         const id = await produtoModel.create(validacao.produto);
@@ -134,18 +135,25 @@ async function atualizar(req, res, next) {
     const validar = validarProduto(req.body);
 
     // Se o ID for inválido retorna erro
-    if (!id) return res.status(400).json({ erro: "ID Inválido! "});
+    if (!id) return res.status(400).json({ erro: "ID Inválido! " });
 
     // Se os dados estiverem inválidos retorna erro
-    if (validar.erro) return res.status(400).json({ erro: validar.erro});
+    if (validar.erro) return res.status(400).json({ erro: validar.erro });
     //trycatch
     try {
+
+        // Verifica se o nome do produto existe e não deixar atualizar
+        const result = await produtoModel.DuploNomeProd(validar.produto.nome, id);
+
+        if (result) return res.status(409).json({ erro: "Já existe um produto cadastrado com esse nome!" });
 
         // Atualizar o produto no banco
         const atualizado = await produtoModel.update(id, validar.produto);
 
         // Verifica se encontrou o produto para atualizar
-        if(!atualizado) return res.status(404).json({ erro: "Produto não encontrado"})
+        if (!atualizado) return res.status(404).json({ erro: "Produto não encontrado" })
+
+        res.status(200).json({ id, ...validar.produto })
     } catch (err) {
         // Encaminha o erro para tratamento next
         return next(err);
@@ -156,9 +164,23 @@ async function atualizar(req, res, next) {
 
 async function excluir(req, res, next) {
 
+    // Obtém o ID da url e valida
+    const id = validarID(req.params.id);
+
+    // Se o ID for inválido retorna erro
+    if (!id) return res.status(400).json({ erro: "ID Inválido! " });
+
     //trycatch
     try {
 
+        // Remover o produto no banco
+        const removido = await produtoModel.remove(id);
+
+        // Se o produto não existir retorna erro
+        if (!removido) return res.status(404).json({ erro: "Produto não encontrado" })
+
+        // HTTP 204 = No Content
+        res.status(204).json({ id })
 
     } catch (err) {
         // Encaminha o erro para tratamento next
@@ -166,30 +188,4 @@ async function excluir(req, res, next) {
     }
 }
 
-const req = {
-
-    params: {
-        id: '90'
-    },
-    body: {
-        nome:"mouse",
-        preco: "90",
-        qtd: "150",
-        categoria: "Doces",
-    }
-};
-
-const res = {
-    status(codigo) {
-        console.log("Status:", codigo);
-        return this;
-    },
-    json(dados) {
-        console.log("Resposta:", dados);
-        return this;
-    }
-};
-
-const next = (erro) => console.error(erro);
-
-atualizar(req, res, next);
+module.exports = { atualizar, cadastrar, excluir, listar};
