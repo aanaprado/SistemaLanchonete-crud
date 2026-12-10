@@ -1,24 +1,23 @@
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
-const token = require('../utils/generateToken');
 
-function authenticar(req, res){
+function authenticar(req, res, next) {
 
-    const authoriation = req.headers.authoriation || "";
+    const authorization = req.headers.authorization || "";
 
-    const [schema, token] = authoriation.split('');
+    const [schema, token] = authorization.split(' ');
 
-    if (schema !== 'Bearer' || !token) return res.status(401).json({ erro: 'Token não enviado!'} );
-    try{
+    if (schema !== 'Bearer' || !token) return res.status(401).json({ erro: 'Token não enviado!' });
+    try {
 
-       res.usuario = jwt.verify(token, process.env.JWT_SECRET);
+        req.usuario = jwt.verify(token, process.env.JWT_SECRET);
 
-        next();
-    } catch (error){
+        return next();
+    } catch (error) {
 
-        return res.status(401).json({ msg: 'Token inválido ou expirado!'})
+        return res.status(401).json({ erro: 'Token inválido ou expirado!' });
     }
 
-};
+}
 
 module.exports = authenticar;

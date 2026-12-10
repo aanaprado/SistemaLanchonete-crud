@@ -28,7 +28,7 @@ function genereteToken(usuario) {
  
 async function cadastrarUser(req, res, next) {
  
-    const body = req.body
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
  
     // Aceita o nome apenas como texto e remove espaços das extremidades.
     const nome = typeof body.nome === 'string' ? body.nome.trim() : '';
@@ -75,5 +75,41 @@ async function cadastrarUser(req, res, next) {
         next(erro);
     };
  
+};
+
+async function login(req, res, next) {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const senha = typeof body.senha === 'string' ? body.senha : '';
+
+    if (!email || !senha) {
+        return res.status(400).json({ erro: 'Informe e-mail e senha.' });
+    }
+
+    try {
+        const usuario = await usuarioModel.getByEmail(email);
+        if (!usuario) {
+            return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
+        }
+
+        const senhaValida = await bcrypt.compare(senha, usuario.senha);
+        if (!senhaValida) {
+            return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
+        }
+
+        return res.status(200).json({
+            token: genereteToken(usuario),
+            nome: usuario.nome
+        });
+    } catch (erro) {
+        return next(erro);
+    }
+}
+
+module.exports = {
+    registrar: cadastrarUser,
+    cadastrarUser,
+    login
 };
  
