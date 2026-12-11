@@ -1,4 +1,3 @@
- 
 const usuarioModel = require('../models/usuarioModel'); // grava e consulta usuario
 const bcrypt = require('bcryptjs'); // gera hash de senhas e compara
 const jwt = require('jsonwebtoken'); //  cria e valida tokens
